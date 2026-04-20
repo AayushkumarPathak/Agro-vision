@@ -1,0 +1,98 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: agri-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: agri-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    container_name: agri-auth
+    environment:
+      - PORT=4000
+      - MONGODB_URI=mongodb://mongo:27017/agri_app_users
+      - JWT_SECRET=${JWT_SECRET:-change-me}
+      - JWT_EXPIRE=7d
+    depends_on:
+      - mongo
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+  crop-recommendation-service:
+    build: ./crop-recommendation-service
+    container_name: agri-crop
+    environment:
+      - PORT=8001
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  disease-detection-service:
+    build: ./disease_detection_service
+    container_name: agri-disease
+    environment:
+      - PORT=8002
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  history-service:
+    build: ./history-service
+    container_name: agri-history
+    environment:
+      - PORT=8003
+      - MONGODB_URI=mongodb://mongo:27017/agri_history
+    depends_on:
+      - mongo
+    ports:
+      - "8003:8003"
+    restart: unless-stopped
+
+  krishibot-service:
+    build: ../krishibot
+    container_name: agri-krishibot
+    environment:
+      - PORT=8000
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: agri-gateway
+    environment:
+      - PORT=5001
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET:-change-me}
+      - AUTH_SERVICE_URL=http://auth-service:4000
+      - CROP_RECOMMENDATION_URL=http://crop-recommendation-service:8001
+      - DISEASE_DETECTION_URL=http://disease-detection-service:8002
+      - HISTORY_SERVICE_URL=http://history-service:8003
+      - KRISHIBOT_URL=http://krishibot-service:8000
+    depends_on:
+      - redis
+      - auth-service
+      - crop-recommendation-service
+      - disease-detection-service
+      - history-service
+      - krishibot-service
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
