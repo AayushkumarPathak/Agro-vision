@@ -23,8 +23,8 @@ services:
     environment:
       - PORT=4000
       - MONGODB_URI=mongodb://mongo:27017/agri_app_users
-      - JWT_SECRET=${JWT_SECRET:-change-me}
-      - JWT_EXPIRE=7d
+      - PASETO_SECRET_KEY=${PASETO_SECRET_KEY}
+      - PASETO_EXPIRE=604800
     depends_on:
       - mongo
     ports:
@@ -61,14 +61,14 @@ services:
       - "8003:8003"
     restart: unless-stopped
 
-  krishibot-service:
-    build: ../krishibot
-    container_name: agri-krishibot
-    environment:
-      - PORT=8000
-    ports:
-      - "8000:8000"
-    restart: unless-stopped
+  # krishibot-service:
+  #   build: ../krishibot
+  #   container_name: agri-krishibot
+  #   environment:
+  #     - PORT=8000
+  #   ports:
+  #     - "8000:8000"
+  #   restart: unless-stopped
 
   api-gateway:
     build: ./api-gateway
@@ -89,7 +89,7 @@ services:
       - crop-recommendation-service
       - disease-detection-service
       - history-service
-      - krishibot-service
+      # - krishibot-service
     ports:
       - "5001:5001"
     restart: unless-stopped

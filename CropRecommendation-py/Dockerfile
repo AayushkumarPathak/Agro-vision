@@ -8,7 +8,7 @@ WORKDIR /app
 COPY . .
 
 # 4. Install dependencies
-RUN pip install -r requirements.txt
+# RUN pip install -r requirements.txt
 
 # 5. Expose the port Flask will run on
 EXPOSE 5000
