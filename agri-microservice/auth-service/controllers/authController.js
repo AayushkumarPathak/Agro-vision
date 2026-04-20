@@ -8,7 +8,6 @@ export const register = async (req, res) => {
     const finalName = name || username;
 
     // Validation
-    console.log('Register request body:', req.body);
     if (!finalName || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -32,8 +31,8 @@ export const register = async (req, res) => {
       password,
     });
 
-    // Generate token
-    const token = generateToken(user._id);
+    // Generate Paseto token
+    const token = await generateToken(user._id);
 
     return res.status(201).json({
       success: true,
@@ -43,7 +42,7 @@ export const register = async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        username: user.name, // Support frontend username field
+        username: user.name,
         email: user.email,
       },
     });
@@ -88,18 +87,20 @@ export const login = async (req, res) => {
       });
     }
 
-    // Generate token
-    const token = generateToken(user._id);
+    // Generate Paseto token
+    const token = await generateToken(user._id);
+    
+    console.log("Auth-service using paseto HEX-64 format token")
 
     return res.status(200).json({
       success: true,
-      message: 'Login successful',
+      message: 'Login successful using paseto token',
       token,
       userId: user._id,
       user: {
         id: user._id,
         name: user.name,
-        username: user.name, // Support frontend username field
+        username: user.name,
         email: user.email,
       },
     });
@@ -114,7 +115,7 @@ export const login = async (req, res) => {
 };
 
 // Verify token
-export const verify = (req, res) => {
+export const verify = async (req, res) => {
   try {
     const { token } = req.body;
 
@@ -125,7 +126,8 @@ export const verify = (req, res) => {
       });
     }
 
-    const { valid, decoded, error } = verifyToken(token);
+    // Verify Paseto token
+    const { valid, decoded, error } = await verifyToken(token);
 
     if (valid) {
       return res.status(200).json({

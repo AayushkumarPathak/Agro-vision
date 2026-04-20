@@ -1,16 +1,32 @@
-import jwt from 'jsonwebtoken';
+import { 
+  generatePasetoToken, 
+  verifyPasetoToken 
+} from './tokenUtils-paseto.js';
 
-export const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET || 'your-secret-key-change-in-production', {
-    expiresIn: process.env.JWT_EXPIRE || '7d',
-  });
+/**
+ * Generate Paseto token
+ * @param {string} userId - The user ID to encode in the token
+ * @returns {Promise<string>} - The generated Paseto token
+ */
+export const generateToken = async (userId) => {
+  try {
+    return await generatePasetoToken(userId);
+  } catch (error) {
+    console.error('Error generating token:', error);
+    throw error;
+  }
 };
 
-export const verifyToken = (token) => {
+/**
+ * Verify Paseto token
+ * @param {string} token - The Paseto token to verify
+ * @returns {Promise<{valid: boolean, decoded?: object, error?: string}>}
+ */
+export const verifyToken = async (token) => {
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key-change-in-production');
-    return { valid: true, decoded };
+    return await verifyPasetoToken(token);
   } catch (error) {
-    return { valid: false, error: error.message };
+    console.error('Error verifying token:', error);
+    throw error;
   }
 };
