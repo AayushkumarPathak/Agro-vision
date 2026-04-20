@@ -1,5 +1,4 @@
 # Ignore everything
-/*
 
 # Allow agri-microservice and frontend
 !agri-microservice/
